@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1e1e2f;
+      font-family: system-ui, sans-serif;
+    }
+
+    .calculadora {
+      background: #2a2a3d;
+      padding: 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      width: 320px;
+    }
+
+    .display {
+      width: 100%;
+      padding: 1rem;
+      font-size: 2rem;
+      text-align: right;
+      border: none;
+      border-radius: 10px;
+      background: #11111a;
+      color: #fff;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+
+    .botoes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+    }
+
+    button {
+      padding: 1rem;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 10px;
+      background: #3a3a55;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover {
+      background: #4a4a6e;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .limpar {
+      background: #e05a5a;
+    }
+
+    .limpar:hover {
+      background: #f26b6b;
+    }
+
+    .igual {
+      background: #4caf50;
+    }
+
+    .igual:hover {
+      background: #5fc963;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+  <main class="calculadora">
+    <input type="text" id="display" class="display" readonly placeholder="0">
+
+    <div class="botoes">
+      <button class="limpar" data-acao="limpar">C</button>
+      <button data-acao="apagar">⌫</button>
+      <button data-operador="/">÷</button>
+
+      <button data-numero="7">7</button>
+      <button data-numero="8">8</button>
+      <button data-numero="9">9</button>
+      <button data-operador="*">×</button>
+
+      <button data-numero="4">4</button>
+      <button data-numero="5">5</button>
+      <button data-numero="6">6</button>
+      <button data-operador="-">−</button>
+
+      <button data-numero="1">1</button>
+      <button data-numero="2">2</button>
+      <button data-numero="3">3</button>
+      <button data-operador="+">+</button>
+
+      <button data-numero="0" class="zero">0</button>
+      <button data-numero=".">,</button>
+      <button data-acao="igual" class="igual">=</button>
+    </div>
+  </main>
+
+  <script>
+    const display = document.getElementById("display");
+    let expressao = "";
+
+    function atualizar() {
+      display.value = expressao || "0";
+    }
+
+    function ehOperador(c) {
+      return ["+", "-", "*", "/"].includes(c);
+    }
+
+    function adicionarNumero(n) {
+      if (n === ".") {
+        const partes = expressao.split(/[+\-*/]/);
+        if (partes[partes.length - 1].includes(".")) return;
+        if (expressao === "" || ehOperador(expressao.slice(-1))) {
+          expressao += "0";
+        }
+      }
+      expressao += n;
+      atualizar();
+    }
+
+    function adicionarOperador(op) {
+      if (expressao === "") return;
+      const ultimo = expressao.slice(-1);
+      if (ehOperador(ultimo)) {
+        expressao = expressao.slice(0, -1) + op;
+      } else {
+        expressao += op;
+      }
+      atualizar();
+    }
+
+    function calcular() {
+      if (expressao === "") return;
+      try {
+        const resultado = eval(expressao);
+        expressao = String(resultado);
+      } catch {
+        expressao = "";
+        display.value = "Erro";
+        return;
+      }
+      atualizar();
+    }
+
+    function limpar() {
+      expressao = "";
+      atualizar();
+    }
+
+    function apagar() {
+      expressao = expressao.slice(0, -1);
+      atualizar();
+    }
+
+    document.querySelector(".botoes").addEventListener("click", (e) => {
+      const botao = e.target.closest("button");
+      if (!botao) return;
+
+      if (botao.dataset.numero) {
+        adicionarNumero(botao.dataset.numero);
+      } else if (botao.dataset.operador) {
+        adicionarOperador(botao.dataset.operador);
+      } else if (botao.dataset.acao === "igual") {
+        calcular();
+      } else if (botao.dataset.acao === "limpar") {
+        limpar();
+      } else if (botao.dataset.acao === "apagar") {
+        apagar();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (/[0-9.]/.test(e.key)) adicionarNumero(e.key);
+      else if (["+", "-", "*", "/"].includes(e.key)) adicionarOperador(e.key);
+      else if (e.key === "Enter" || e.key === "=") calcular();
+      else if (e.key === "Backspace") apagar();
+      else if (e.key === "Escape") limpar();
+    });
+  </script>
+</body>
+</html>
